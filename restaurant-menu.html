@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solenne — Restaurant Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #1a1f1c;
+      --bg-2: #2a332d;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --text: #f5f3ef;
+      --muted: rgba(245, 243, 239, 0.68);
+      --accent: #d6c6a6;
+      --accent-soft: rgba(214, 198, 166, 0.25);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 20px;
+      --transition: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body.lang-ar {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg-1);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient background */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 900px 500px at 10% 10%, rgba(214, 198, 166, 0.18), transparent 60%),
+        radial-gradient(ellipse 700px 600px at 85% 20%, rgba(140, 170, 150, 0.16), transparent 60%),
+        radial-gradient(ellipse 800px 700px at 50% 90%, rgba(214, 198, 166, 0.10), transparent 60%),
+        linear-gradient(160deg, #161a18 0%, #232b26 45%, #1a1f1c 100%);
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.55;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .orb-a {
+      width: 420px;
+      height: 420px;
+      top: -80px;
+      right: 8%;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 235, 200, 0.35), rgba(255, 235, 200, 0.0) 70%);
+    }
+
+    .orb-b {
+      width: 320px;
+      height: 320px;
+      bottom: 12%;
+      left: 5%;
+      background: radial-gradient(circle at 30% 30%, rgba(170, 210, 185, 0.28), rgba(170, 210, 185, 0.0) 70%);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 24px 72px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 40px 24px 32px;
+      margin-bottom: 28px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .lang-toggle {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 44px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all var(--transition);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .lang-toggle:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--accent));
+    }
+
+    .eyebrow::after {
+      background: linear-gradient(to left, transparent, var(--accent));
+    }
+
+    .brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(52px, 9vw, 96px);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      line-height: 0.95;
+      margin-bottom: 18px;
+      color: #faf8f4;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .meta {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      gap: 10px 28px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.8;
+    }
+
+    /* Nav */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px auto 40px;
+      padding: 10px;
+      max-width: 640px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      backdrop-filter: blur(14px) saturate(120%);
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+    }
+
+    .nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      border-radius: 999px;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav a.active {
+      color: #1e221f;
+      background: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Menu sections */
+    .menu {
+      display: grid;
+      gap: 28px;
+    }
+
+    .section {
+      background: linear-gradient(180deg, var(--glass-strong), var(--glass));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 32px 32px 28px;
+      backdrop-filter: blur(18px) saturate(120%);
+      -webkit-backdrop-filter: blur(18px) saturate(120%);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      pointer-events: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .section-kicker {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: #faf8f4;
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 20px;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
+      cursor: pointer;
+    }
+
+    .item:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+
+    .item-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02)),
+        rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.78) brightness(0.9);
+      transition: transform 320ms ease, filter 320ms ease;
+    }
+
+    .item:hover .item-photo img {
+      transform: scale(1.04);
+      filter: saturate(0.95) brightness(0.98);
+    }
+
+    .photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+      color: rgba(245, 243, 239, 0.42);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(214, 198, 166, 0.2), transparent 58%),
+        radial-gradient(circle at 75% 75%, rgba(170, 210, 185, 0.1), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    }
+
+    .photo-placeholder svg {
+      width: 30px;
+      height: 30px;
+      opacity: 0.7;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.1;
+    }
+
+    .item-info {
+      padding: 14px 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: #f6f4f0;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 4px 8px;
+      border: 1px solid rgba(214, 198, 166, 0.35);
+      border-radius: 999px;
+      background: rgba(214, 198, 166, 0.08);
+      white-space: nowrap;
+      order: -1;
+    }
+
+    .item-desc {
+      display: none;
+    }
+
+    .item-price {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      color: var(--accent);
+      white-space: nowrap;
+      line-height: 1;
+      padding-top: 2px;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    /* Section layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    /* Featured note */
+    .featured {
+      margin-top: 28px;
+      padding: 28px 32px;
+      background: linear-gradient(135deg, rgba(214, 198, 166, 0.14), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(214, 198, 166, 0.25);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .featured-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .featured-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      color: #faf8f4;
+      margin-bottom: 6px;
+      font-weight: 400;
+    }
+
+    .featured p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.75;
+      font-weight: 300;
+    }
+
+    .featured-price {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      color: var(--accent);
+      white-space: nowrap;
+      align-self: center;
+    }
+
+    .featured-price span {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: right;
+    }
+
+    /* Controls */
+    .controls {
+      margin: 0 auto 28px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(160px, 0.7fr)) auto auto;
+      gap: 14px 16px;
+      align-items: end;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      backdrop-filter: blur(16px) saturate(120%);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .control-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: rgba(245, 243, 239, 0.55);
+      fill: none;
+      stroke-width: 1.5;
+      pointer-events: none;
+    }
+
+    .control-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input-wrap .control-input {
+      padding-left: 40px;
+    }
+
+    .control-input::placeholder {
+      color: rgba(245, 243, 239, 0.38);
+    }
+
+    .control-input:focus {
+      border-color: rgba(214, 198, 166, 0.55);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 3px rgba(214, 198, 166, 0.1);
+    }
+
+    .control-select {
+      cursor: pointer;
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(245,243,239,0.7) 50%),
+        linear-gradient(135deg, rgba(245,243,239,0.7) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 36px;
+    }
+
+    .control-select option {
+      background: #232b26;
+      color: #f5f3ef;
+    }
+
+    .results-count {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .no-results {
+      display: none;
+      margin-top: 18px;
+      padding: 24px 18px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .no-results.visible {
+      display: block;
+    }
+
+    /* Product modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 10, 9, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .product-modal {
+      width: min(560px, 100%);
+      max-height: min(86vh, 760px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(214, 198, 166, 0.55) rgba(255, 255, 255, 0.04);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(48, 56, 50, 0.92), rgba(26, 31, 28, 0.94));
+      box-shadow: 0 30px 80px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+      backdrop-filter: blur(24px) saturate(120%);
+      -webkit-backdrop-filter: blur(24px) saturate(120%);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .product-modal::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .product-modal::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      margin: 12px 6px 12px 0;
+    }
+
+    .product-modal::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(214, 198, 166, 0.75), rgba(214, 198, 166, 0.35));
+      border-radius: 999px;
+      border: 2px solid rgba(26, 31, 28, 0.85);
+    }
+
+    .product-modal::-webkit-scrollbar-thumb:hover {
+      background: rgba(214, 198, 166, 0.9);
+    }
+
+    .modal-backdrop.open .product-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-image-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .modal-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.85) brightness(0.94);
+    }
+
+    .modal-image-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: rgba(245, 243, 239, 0.45);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(214, 198, 166, 0.2), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    }
+
+    .modal-image-placeholder svg {
+      width: 42px;
+      height: 42px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1;
+    }
+
+    .modal-body {
+      padding: 26px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 38px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: #faf8f4;
+    }
+
+    .modal-price {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(20, 24, 22, 0.55);
+      color: var(--text);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all var(--transition);
+    }
+
+    .modal-close:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .modal-section {
+      margin-top: 20px;
+    }
+
+    .modal-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    .modal-ingredients {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ingredient-chip {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .modal-footer {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-add-btn {
+      min-height: 44px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 198, 166, 0.5);
+      background: var(--accent);
+      color: #1e221f;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .modal-add-btn:hover {
+      transform: translateY(-1px);
+      background: #e3d5b8;
+    }
+
+    .modal-add-btn:focus-visible,
+    .modal-close:focus-visible {
+      outline: 2px solid rgba(214, 198, 166, 0.8);
+      outline-offset: 2px;
+    }
+
+    /* Cart */
+    .cart-toggle {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 198, 166, 0.35);
+      background: rgba(214, 198, 166, 0.1);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .cart-toggle:hover {
+      background: rgba(214, 198, 166, 0.18);
+      border-color: rgba(214, 198, 166, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .cart-toggle-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.4;
+      display: block;
+    }
+
+    .cart-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1e221f;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .add-cart-btn {
+      margin: 0 14px 14px;
+      min-height: 38px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(214, 198, 166, 0.32);
+      background: rgba(214, 198, 166, 0.1);
+      color: var(--text);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: block;
+      width: calc(100% - 28px);
+    }
+
+    .add-cart-btn:hover {
+      background: rgba(214, 198, 166, 0.2);
+      border-color: rgba(214, 198, 166, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .add-cart-btn:active {
+      transform: translateY(0);
+    }
+
+    .add-cart-btn.added {
+      background: var(--accent);
+      color: #1e221f;
+      border-color: var(--accent);
+    }
+
+    .add-cart-btn:focus-visible,
+    .cart-toggle:focus-visible,
+    .cart-close:focus-visible,
+    .cart-clear:focus-visible,
+    .cart-qty-btn:focus-visible {
+      outline: 2px solid rgba(214, 198, 166, 0.7);
+      outline-offset: 2px;
+    }
+
+    .item.added-feedback {
+      box-shadow: 0 0 0 1px rgba(214, 198, 166, 0.45), 0 14px 30px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+
+    .cart-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 11, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+      z-index: 20;
+    }
+
+    .cart-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: min(420px, calc(100vw - 32px));
+      z-index: 30;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .cart-panel.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .cart-panel-inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(45, 52, 47, 0.88), rgba(28, 33, 30, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.22);
+      backdrop-filter: blur(22px) saturate(120%);
+      -webkit-backdrop-filter: blur(22px) saturate(120%);
+      overflow: hidden;
+    }
+
+    .cart-panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .cart-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1;
+      color: #faf8f4;
+    }
+
+    .cart-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+
+    .cart-close:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+      min-height: 120px;
+    }
+
+    .cart-empty {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 18px 0;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 10px 14px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.1);
+    }
+
+    .cart-item-media {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+
+    .cart-item-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(0.82) brightness(0.92);
+    }
+
+    .cart-item-thumb-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(245, 243, 239, 0.45);
+      background:
+        radial-gradient(circle at 30% 30%, rgba(214, 198, 166, 0.18), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    }
+
+    .cart-item-thumb-placeholder svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.2;
+    }
+
+    .cart-item-name {
+      font-size: 14px;
+      color: #f6f4f0;
+    }
+
+    .cart-item-price {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .cart-item-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .cart-qty-btn:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .cart-qty {
+      min-width: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .cart-summary {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: grid;
+      gap: 10px;
+    }
+
+    .cart-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cart-summary-row strong {
+      color: var(--accent);
+      font-size: 20px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+    }
+
+    .cart-summary-row:first-child strong {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .cart-clear {
+      margin-top: 16px;
+      min-height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .cart-clear:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* Pagination */
+    .pagination {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-info {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all var(--transition);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .page-btn:hover:not(:disabled) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .page-btn.active {
+      background: var(--accent);
+      color: #1e221f;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .page-btn.arrow {
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .item.is-hidden {
+      display: none !important;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 44px;
+      padding: 28px 16px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.9;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .footer .mark {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 24px;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-notes {
+      display: flex;
+      justify-content: center;
+      gap: 8px 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(245, 243, 239, 0.5);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .search-wrap {
+        grid-column: 1 / -1;
+      }
+
+      .control-group-cart {
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        padding: 32px 16px 56px;
+      }
+
+      .header-top {
+        padding: 0 52px;
+      }
+
+      .lang-toggle {
+        right: 0;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+
+      .header {
+        padding: 28px 8px 20px;
+      }
+
+      .section {
+        padding: 24px 20px 22px;
+        border-radius: 16px;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-note {
+        text-align: left;
+      }
+
+      .section-title {
+        font-size: 32px;
+      }
+
+      .nav {
+        border-radius: 20px;
+        padding: 8px;
+        gap: 4px;
+      }
+
+      .nav a {
+        padding: 9px 14px;
+        font-size: 11px;
+      }
+
+      .featured {
+        padding: 22px 20px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .featured-price span {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .item-info {
+        padding: 12px 10px 10px;
+        min-height: 52px;
+      }
+
+      .item-name {
+        font-size: 13px;
+      }
+
+      .item-price {
+        font-size: 20px;
+      }
+
+      .add-cart-btn {
+        margin: 0 10px 10px;
+        width: calc(100% - 20px);
+        padding: 9px 8px;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="page">
+    <header class="header">
+      <div class="header-top">
+        <p class="eyebrow" data-i18n="eyebrow">Kitchen &amp; Bar</p>
+        <button type="button" id="langToggle" class="lang-toggle" aria-label="Change language">FR</button>
+      </div>
+      <h1 class="brand">Solenne</h1>
+      <p class="tagline" data-i18n="tagline">Seasonal ingredients, thoughtfully prepared. A quiet celebration of simple flavors.</p>
+      <div class="meta">
+        <span><span class="dot"></span><span data-i18n="metaHours">Open daily from 12:00</span></span>
+        <span><span class="dot"></span><span data-i18n="metaAddress">123 Garden Street</span></span>
+        <span><span class="dot"></span><span data-i18n="metaReservations">Reservations welcome</span></span>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="Menu sections" data-i18n-aria="navLabel">
+      <a class="active" href="#starters" data-i18n="navStarters">Starters</a>
+      <a href="#mains" data-i18n="navMains">Mains</a>
+      <a href="#desserts" data-i18n="navDesserts">Desserts</a>
+      <a href="#drinks" data-i18n="navDrinks">Drinks</a>
+    </nav>
+
+    <div class="controls" aria-label="Menu filters" data-i18n-aria="filtersLabel">
+      <div class="search-wrap">
+        <label class="control-label" for="menuSearch" data-i18n="searchLabel">Search</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M16 16l4.2 4.2"></path>
+          </svg>
+          <input id="menuSearch" class="control-input" type="search" placeholder="Search plates..." autocomplete="off" data-i18n-placeholder="searchPlaceholder">
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="priceSort" data-i18n="pricePrefLabel">Price preference</label>
+        <select id="priceSort" class="control-input control-select">
+          <option value="default" data-i18n="sortDefault">Default order</option>
+          <option value="low" data-i18n="sortLow">Price: low to high</option>
+          <option value="high" data-i18n="sortHigh">Price: high to low</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="maxPrice" data-i18n="maxPriceLabel">Max price</label>
+        <select id="maxPrice" class="control-input control-select">
+          <option value="all" data-i18n="allPrices">All prices</option>
+          <option value="1000" data-i18n="under1000">Under 1000 DA</option>
+          <option value="1500" data-i18n="under1500">Under 1500 DA</option>
+          <option value="2000" data-i18n="under2000">Under 2000 DA</option>
+          <option value="2500" data-i18n="under2500">Under 2500 DA</option>
+          <option value="3000" data-i18n="under3000">Under 3000 DA</option>
+          <option value="3500" data-i18n="under3500">Under 3500 DA</option>
+        </select>
+      </div>
+      <div class="control-group control-group-meta">
+        <span class="control-label" data-i18n="resultsLabel">Results</span>
+        <div id="resultsCount" class="results-count">60 items</div>
+      </div>
+      <div class="control-group control-group-cart">
+        <span class="control-label" data-i18n="cartLabel">Cart</span>
+        <button type="button" id="cartToggle" class="cart-toggle" aria-expanded="false" aria-controls="cartPanel">
+          <span class="cart-toggle-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 8V6a6 6 0 1 1 12 0v2"></path><path d="M3 8h18l-1 13H4L3 8z"></path></svg>
+          </span>
+          <span data-i18n="cartButton">Cart</span>
+          <span id="cartCount" class="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+
+    <main class="menu">
+
+      <section class="section" id="starters">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="startersKicker">To begin</span>
+            <h2 class="section-title" data-i18n="startersTitle">Starters</h2>
+          </div>
+          <p class="section-note" data-i18n="startersNote">Light bites to start</p>
+        </div>
+        <div class="items">
+          <article class="item" data-ingredients="mixed greens, cherry tomatoes, cucumber, olive oil, lemon" data-description="A starter dish prepared with mixed greens, cherry tomatoes, cucumber and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 1</h3>
+              <div class="item-price">900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="fresh cheese, herbs, toasted bread, olive oil, sea salt" data-description="A starter dish prepared with fresh cheese, herbs, toasted bread and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 2 <span class="badge">Popular</span></h3>
+              <div class="item-price">1000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="seasonal vegetables, garlic, thyme, cream, spices" data-description="A starter dish prepared with seasonal vegetables, garlic, thyme and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 3</h3>
+              <div class="item-price">1100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="leafy greens, avocado, citrus, nuts, vinaigrette" data-description="A starter dish prepared with leafy greens, avocado, citrus and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 4</h3>
+              <div class="item-price">1200 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="potato, onion, vegetable stock, herbs, pepper" data-description="A starter dish prepared with potato, onion, vegetable stock and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 5</h3>
+              <div class="item-price">1300 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="tomato, basil, mozzarella, olive oil, balsamic" data-description="A starter dish prepared with tomato, basil, mozzarella and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 6</h3>
+              <div class="item-price">1400 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="mushrooms, garlic, parsley, butter, cream" data-description="A starter dish prepared with mushrooms, garlic, parsley and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 7</h3>
+              <div class="item-price">1500 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="cucumber, yogurt, mint, lemon, sesame" data-description="A starter dish prepared with cucumber, yogurt, mint and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 8</h3>
+              <div class="item-price">1600 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="roasted peppers, onion, olives, feta, herbs" data-description="A starter dish prepared with roasted peppers, onion, olives and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 9</h3>
+              <div class="item-price">1700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="lentils, carrot, celery, spices, lemon" data-description="A starter dish prepared with lentils, carrot, celery and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 10</h3>
+              <div class="item-price">1800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="beetroot, goat cheese, walnuts, honey, greens" data-description="A starter dish prepared with beetroot, goat cheese, walnuts and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 11</h3>
+              <div class="item-price">1900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="zucchini, parmesan, egg, herbs, breadcrumbs" data-description="A starter dish prepared with zucchini, parmesan, egg and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 12</h3>
+              <div class="item-price">2000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="chickpeas, tahini, lemon, paprika, parsley" data-description="A starter dish prepared with chickpeas, tahini, lemon and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 13</h3>
+              <div class="item-price">2100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="anoush,  Spinach, nuts, citrus, olive oil" data-description="A starter dish prepared with anoush,  Spinach, nuts and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 14</h3>
+              <div class="item-price">2200 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="assorted greens, seasonal fruit, cheese, nuts, dressing" data-description="A starter dish prepared with assorted greens, seasonal fruit, cheese and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Starter 15</h3>
+              <div class="item-price">2300 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="mains">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="mainsKicker">The main event</span>
+            <h2 class="section-title" data-i18n="mainsTitle">Mains</h2>
+          </div>
+          <p class="section-note" data-i18n="mainsNote">Crafted with care</p>
+        </div>
+        <div class="items">
+          <article class="item" data-ingredients="seafood, lemon, herbs, olive oil, seasonal vegetables" data-description="A main dish prepared with seafood, lemon, herbs and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 1 <span class="badge">Chef's pick</span></h3>
+              <div class="item-price">1700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="poultry, herbs, garlic, butter, root vegetables" data-description="A main dish prepared with poultry, herbs, garlic and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 2</h3>
+              <div class="item-price">1800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="pasta, tomato, basil, cheese, olive oil" data-description="A main dish prepared with pasta, tomato, basil and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 3</h3>
+              <div class="item-price">1900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="rice, mushrooms, parmesan, herbs, butter" data-description="A main dish prepared with rice, mushrooms, parmesan and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 4</h3>
+              <div class="item-price">2000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="beef, onion, carrot, red wine, thyme" data-description="A main dish prepared with beef, onion, carrot and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 5</h3>
+              <div class="item-price">2100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="fish, citrus, fennel, herbs, olive oil" data-description="A main dish prepared with fish, citrus, fennel and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 6</h3>
+              <div class="item-price">2200 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="lamb, rosemary, garlic, potato, jus" data-description="A main dish prepared with lamb, rosemary, garlic and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 7</h3>
+              <div class="item-price">2300 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="chicken, lemon, olives, herbs, vegetables" data-description="A main dish prepared with chicken, lemon, olives and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 8</h3>
+              <div class="item-price">2400 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="pasta, cream, mushrooms, parmesan, parsley" data-description="A main dish prepared with pasta, cream, mushrooms and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 9</h3>
+              <div class="item-price">2500 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="seafood, tomato, garlic, herbs, rice" data-description="A main dish prepared with seafood, tomato, garlic and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 10</h3>
+              <div class="item-price">2600 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="poultry, spices, yogurt, rice, herbs" data-description="A main dish prepared with poultry, spices, yogurt and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 11</h3>
+              <div class="item-price">2700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="vegetables, quinoa, nuts, citrus, dressing" data-description="A main dish prepared with vegetables, quinoa, nuts and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 12</h3>
+              <div class="item-price">2800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="beef, mushrooms, onion, potato, gravy" data-description="A main dish prepared with beef, mushrooms, onion and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 13</h3>
+              <div class="item-price">2900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="fish, herbs, lemon, capers, butter" data-description="A main dish prepared with fish, herbs, lemon and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 14</h3>
+              <div class="item-price">3000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="pasta, seafood, tomato, garlic, parsley" data-description="A main dish prepared with pasta, seafood, tomato and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Plate 15</h3>
+              <div class="item-price">3100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="desserts">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="dessertsKicker">A sweet finish</span>
+            <h2 class="section-title" data-i18n="dessertsTitle">Desserts</h2>
+          </div>
+          <p class="section-note" data-i18n="dessertsNote">Something sweet</p>
+        </div>
+        <div class="items">
+          <article class="item" data-ingredients="flour, sugar, eggs, butter, vanilla" data-description="A dessert dish prepared with flour, sugar, eggs and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 1</h3>
+              <div class="item-price">700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="chocolate, cream, sugar, eggs, butter" data-description="A dessert dish prepared with chocolate, cream, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 2</h3>
+              <div class="item-price">800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="lemon, sugar, eggs, flour, butter" data-description="A dessert dish prepared with lemon, sugar, eggs and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 3</h3>
+              <div class="item-price">900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="milk, cream, sugar, vanilla, fruit" data-description="A dessert dish prepared with milk, cream, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 4</h3>
+              <div class="item-price">1000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="flour, baking powder, sugar, eggs, milk" data-description="A dessert dish prepared with flour, baking powder, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 5</h3>
+              <div class="item-price">1100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="cocoa, flour, sugar, butter, eggs" data-description="A dessert dish prepared with cocoa, flour, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 6</h3>
+              <div class="item-price">1200 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="fruit, yogurt, honey, nuts, cinnamon" data-description="A dessert dish prepared with fruit, yogurt, honey and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 7</h3>
+              <div class="item-price">1300 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="almond, sugar, egg whites, flour, butter" data-description="A dessert dish prepared with almond, sugar, egg whites and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 8</h3>
+              <div class="item-price">1400 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="coffee, cream, sugar, cocoa, biscuit" data-description="A dessert dish prepared with coffee, cream, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 9</h3>
+              <div class="item-price">1500 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="caramel, cream, eggs, milk, vanilla" data-description="A dessert dish prepared with caramel, cream, eggs and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 10</h3>
+              <div class="item-price">1600 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="apple, cinnamon, sugar, flour, butter" data-description="A dessert dish prepared with apple, cinnamon, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 11</h3>
+              <div class="item-price">1700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="cheese, cream, sugar, eggs, vanilla" data-description="A dessert dish prepared with cheese, cream, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 12</h3>
+              <div class="item-price">1800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="chocolate, hazelnut, cream, sugar, cocoa" data-description="A dessert dish prepared with chocolate, hazelnut, cream and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 13</h3>
+              <div class="item-price">1900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="peach, sugar, lemon, almond, cream" data-description="A dessert dish prepared with peach, sugar, lemon and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 14</h3>
+              <div class="item-price">2000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="pistachio, milk, cream, sugar, rose" data-description="A dessert dish prepared with pistachio, milk, cream and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Dessert 15</h3>
+              <div class="item-price">2100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="drinks">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="drinksKicker">Raise a glass</span>
+            <h2 class="section-title" data-i18n="drinksTitle">Drinks</h2>
+          </div>
+          <p class="section-note" data-i18n="drinksNote">Refreshing sips</p>
+        </div>
+        <div class="items">
+          <article class="item" data-ingredients="water, lemon, mint, honey, ice" data-description="A drink dish prepared with water, lemon, mint and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 1</h3>
+              <div class="item-price">500 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="cucumber, elderflower, sparkling water, lemon, mint" data-description="A drink dish prepared with cucumber, elderflower, sparkling water and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 2</h3>
+              <div class="item-price">600 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="coffee, water, ice, milk, sugar" data-description="A drink dish prepared with coffee, water, ice and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 3</h3>
+              <div class="item-price">700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="grapes, water, lemon, sugar, ice" data-description="A drink dish prepared with grapes, water, lemon and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 4</h3>
+              <div class="item-price">800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="orange, carrot, ginger, lemon, ice" data-description="A drink dish prepared with orange, carrot, ginger and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 5</h3>
+              <div class="item-price">900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="mango, yogurt, milk, honey, cardamom" data-description="A drink dish prepared with mango, yogurt, milk and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 6</h3>
+              <div class="item-price">1000 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="tea, lemon, honey, mint, ice" data-description="A drink dish prepared with tea, lemon, honey and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 7</h3>
+              <div class="item-price">1100 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="strawberry, lemon, sugar, water, basil" data-description="A drink dish prepared with strawberry, lemon, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 8</h3>
+              <div class="item-price">1200 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="lime, mint, soda, ice, sugar" data-description="A drink dish prepared with lime, mint, soda and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 9</h3>
+              <div class="item-price">1300 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="apple, cinnamon, lemon, water, ice" data-description="A drink dish prepared with apple, cinnamon, lemon and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 10</h3>
+              <div class="item-price">1400 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="pineapple, coconut, lime, ice, mint" data-description="A drink dish prepared with pineapple, coconut, lime and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 11</h3>
+              <div class="item-price">1500 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="watermelon, lemon, mint, water, ice" data-description="A drink dish prepared with watermelon, lemon, mint and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 12</h3>
+              <div class="item-price">1600 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="grapefruit, rosemary, honey, soda, ice" data-description="A drink dish prepared with grapefruit, rosemary, honey and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 13</h3>
+              <div class="item-price">1700 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="peach, lemon, ginger, water, ice" data-description="A drink dish prepared with peach, lemon, ginger and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 14</h3>
+              <div class="item-price">1800 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+          <article class="item" data-ingredients="cherry, lime, sugar, soda, mint" data-description="A drink dish prepared with cherry, lime, sugar and finished with care.">
+            <div class="item-photo">
+              <div class="photo-placeholder" aria-label="Plate photo placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="8.5" cy="9" r="1.3"></circle>
+                  <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+                </svg>
+                <span>Add photo</span>
+              </div>
+            </div>
+            <div class="item-info">
+              <h3 class="item-name">Drink 15</h3>
+              <div class="item-price">1900 DA</div>
+            </div>
+            <button type="button" class="add-cart-btn" data-i18n="addToCart">Add to cart</button>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <div class="modal-backdrop" id="productModalBackdrop" aria-hidden="true">
+      <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+        <div class="modal-image-wrap" id="modalImageWrap"></div>
+        <div class="modal-body">
+          <div class="modal-header">
+            <h2 class="modal-name" id="modalName"></h2>
+            <div class="modal-price" id="modalPrice"></div>
+          </div>
+          <div class="modal-section">
+            <span class="modal-label" data-i18n="modalDescription">Description</span>
+            <p class="modal-text" id="modalDescriptionText"></p>
+          </div>
+          <div class="modal-section">
+            <span class="modal-label" data-i18n="modalIngredients">Ingredients</span>
+            <div class="modal-ingredients" id="modalIngredients"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="modal-add-btn" id="modalAddBtn" data-i18n="addToCart">Add to cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="cart-panel" id="cartPanel" aria-label="Cart" aria-hidden="true">
+      <div class="cart-panel-inner">
+        <div class="cart-panel-header">
+          <div>
+            <span class="section-kicker" data-i18n="cartKicker">Your selection</span>
+            <h2 class="cart-title" data-i18n="cartTitle">Cart</h2>
+          </div>
+          <button type="button" id="cartClose" class="cart-close" aria-label="Close cart">&times;</button>
+        </div>
+        <div id="cartItems" class="cart-items">
+          <p class="cart-empty" data-i18n="cartEmpty">Your cart is empty. Click a plate to add it.</p>
+        </div>
+        <div class="cart-summary">
+          <div class="cart-summary-row">
+            <span data-i18n="totalItems">Total items</span>
+            <strong id="cartTotalItems">0</strong>
+          </div>
+          <div class="cart-summary-row">
+            <span data-i18n="totalPrice">Total price</span>
+            <strong id="cartTotalPrice">0 DA</strong>
+          </div>
+        </div>
+        <button type="button" id="cartClear" class="cart-clear" data-i18n="clearCart">Clear cart</button>
+      </div>
+    </aside>
+    <div id="cartBackdrop" class="cart-backdrop" aria-hidden="true"></div>
+
+    <footer class="footer">
+      <span class="mark">S</span>
+      <p data-i18n="footerNote">Please inform your server of any allergies or dietary requirements.</p>
+      <div class="footer-notes">
+        <span data-i18n="footerVeg">V — Vegetarian option available</span>
+        <span data-i18n="footerCurrency">Prices in DA (Algerian Dinar)</span>
+        <span data-i18n="footerService">A discretionary 10% service charge applies</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Language (UI only; product names remain unchanged)
+      const translations = {
+        en: {
+          eyebrow: 'Kitchen & Bar',
+          tagline: 'Seasonal ingredients, thoughtfully prepared. A quiet celebration of simple flavors.',
+          metaHours: 'Open daily from 12:00',
+          metaAddress: '123 Garden Street',
+          metaReservations: 'Reservations welcome',
+          navLabel: 'Menu sections',
+          navStarters: 'Starters',
+          navMains: 'Mains',
+          navDesserts: 'Desserts',
+          navDrinks: 'Drinks',
+          filtersLabel: 'Menu filters',
+          searchLabel: 'Search',
+          searchPlaceholder: 'Search plates...',
+          pricePrefLabel: 'Price preference',
+          sortDefault: 'Default order',
+          sortLow: 'Price: low to high',
+          sortHigh: 'Price: high to low',
+          maxPriceLabel: 'Max price',
+          allPrices: 'All prices',
+          under1000: 'Under 1000 DA',
+          under1500: 'Under 1500 DA',
+          under2000: 'Under 2000 DA',
+          under2500: 'Under 2500 DA',
+          under3000: 'Under 3000 DA',
+          under3500: 'Under 3500 DA',
+          resultsLabel: 'Results',
+          cartLabel: 'Cart',
+          cartButton: 'Cart',
+          startersKicker: 'To begin',
+          startersTitle: 'Starters',
+          startersNote: 'Light bites to start',
+          mainsKicker: 'The main event',
+          mainsTitle: 'Mains',
+          mainsNote: 'Crafted with care',
+          dessertsKicker: 'A sweet finish',
+          dessertsTitle: 'Desserts',
+          dessertsNote: 'Something sweet',
+          drinksKicker: 'Raise a glass',
+          drinksTitle: 'Drinks',
+          drinksNote: 'Refreshing sips',
+          cartKicker: 'Your selection',
+          cartTitle: 'Cart',
+          cartEmpty: 'Your cart is empty. Click a plate to add it.',
+          totalItems: 'Total items',
+          totalPrice: 'Total price',
+          clearCart: 'Clear cart',
+          footerNote: 'Please inform your server of any allergies or dietary requirements.',
+          footerVeg: 'V — Vegetarian option available',
+          footerCurrency: 'Prices in DA (Algerian Dinar)',
+          footerService: 'A discretionary 10% service charge applies',
+          addToCart: 'Add to cart',
+          added: 'Added',
+          modalDescription: 'Description',
+          modalIngredients: 'Ingredients',
+          modalNoDescription: 'A carefully prepared dish made with fresh, seasonal ingredients.',
+          modalClose: 'Close',
+          showing: (start, end, total) => `Showing ${start}-${end} of ${total}`,
+          items: (n) => n === 1 ? '1 item' : `${n} items`,
+          noResults: 'No plates match your search or price filter in this section.',
+          each: 'each',
+          decrease: 'Decrease',
+          increase: 'Increase',
+          closeCart: 'Close cart',
+          cartAria: 'Cart',
+          langButton: 'FR',
+          langAria: 'Changer la langue en français'
+        },
+        fr: {
+          eyebrow: 'Cuisine & Bar',
+          tagline: 'Des ingrédients de saison, préparés avec soin. Une célébration sobre des saveurs simples.',
+          metaHours: 'Ouvert tous les jours à partir de 12:00',
+          metaAddress: '123 Rue du Jardin',
+          metaReservations: 'Réservations bienvenues',
+          navLabel: 'Sections du menu',
+          navStarters: 'Entrées',
+          navMains: 'Plats',
+          navDesserts: 'Desserts',
+          navDrinks: 'Boissons',
+          filtersLabel: 'Filtres du menu',
+          searchLabel: 'Recherche',
+          searchPlaceholder: 'Rechercher un plat...',
+          pricePrefLabel: 'Préférence de prix',
+          sortDefault: 'Ordre par défaut',
+          sortLow: 'Prix : croissant',
+          sortHigh: 'Prix : décroissant',
+          maxPriceLabel: 'Prix max',
+          allPrices: 'Tous les prix',
+          under1000: 'Moins de 1000 DA',
+          under1500: 'Moins de 1500 DA',
+          under2000: 'Moins de 2000 DA',
+          under2500: 'Moins de 2500 DA',
+          under3000: 'Moins de 3000 DA',
+          under3500: 'Moins de 3500 DA',
+          resultsLabel: 'Résultats',
+          cartLabel: 'Panier',
+          cartButton: 'Panier',
+          startersKicker: 'Pour commencer',
+          startersTitle: 'Entrées',
+          startersNote: 'Petites bouchées pour commencer',
+          mainsKicker: 'Le plat principal',
+          mainsTitle: 'Plats',
+          mainsNote: 'Préparés avec soin',
+          dessertsKicker: 'La touche sucrée',
+          dessertsTitle: 'Desserts',
+          dessertsNote: 'Une note sucrée',
+          drinksKicker: 'À votre santé',
+          drinksTitle: 'Boissons',
+          drinksNote: 'Des boissons rafraîchissantes',
+          cartKicker: 'Votre sélection',
+          cartTitle: 'Panier',
+          cartEmpty: 'Votre panier est vide. Cliquez sur un plat pour l’ajouter.',
+          totalItems: 'Total articles',
+          totalPrice: 'Prix total',
+          clearCart: 'Vider le panier',
+          footerNote: 'Veuillez informer votre serveur de toute allergie ou exigence alimentaire.',
+          footerVeg: 'V — Option végétarienne disponible',
+          footerCurrency: 'Prix en DA (Dinar algérien)',
+          footerService: 'Des frais de service de 10 % s’appliquent',
+          addToCart: 'Ajouter au panier',
+          added: 'Ajouté',
+          modalDescription: 'Description',
+          modalIngredients: 'Ingrédients',
+          modalNoDescription: 'Un plat préparé avec soin à partir d’ingrédients frais et de saison.',
+          modalClose: 'Fermer',
+          showing: (start, end, total) => `Affichage ${start}-${end} sur ${total}`,
+          items: (n) => n === 1 ? '1 article' : `${n} articles`,
+          noResults: 'Aucun plat ne correspond à votre recherche ou filtre de prix dans cette section.',
+          each: 'chacun',
+          decrease: 'Diminuer',
+          increase: 'Augmenter',
+          closeCart: 'Fermer le panier',
+          cartAria: 'Panier',
+          langButton: 'AR',
+          langAria: 'Changer la langue en arabe'
+        },
+        ar: {
+          eyebrow: 'المطبخ والبار',
+          tagline: 'مكونات موسمية، محضّرة بعناية. احتفال هادئ بالنكهات البسيطة.',
+          metaHours: 'مفتوح يومياً من 12:00',
+          metaAddress: 'شارع الحديقة 123',
+          metaReservations: 'الحجوزات مرحب بها',
+          navLabel: 'أقسام القائمة',
+          navStarters: 'المقبلات',
+          navMains: 'الأطباق الرئيسية',
+          navDesserts: 'الحلويات',
+          navDrinks: 'المشروبات',
+          filtersLabel: 'فلاتر القائمة',
+          searchLabel: 'بحث',
+          searchPlaceholder: 'ابحث عن طبق...',
+          pricePrefLabel: 'تفضيل السعر',
+          sortDefault: 'الترتيب الافتراضي',
+          sortLow: 'السعر: من الأقل إلى الأعلى',
+          sortHigh: 'السعر: من الأعلى إلى الأقل',
+          maxPriceLabel: 'الحد الأعلى للسعر',
+          allPrices: 'كل الأسعار',
+          under1000: 'أقل من 1000 د.ج',
+          under1500: 'أقل من 1500 د.ج',
+          under2000: 'أقل من 2000 د.ج',
+          under2500: 'أقل من 2500 د.ج',
+          under3000: 'أقل من 3000 د.ج',
+          under3500: 'أقل من 3500 د.ج',
+          resultsLabel: 'النتائج',
+          cartLabel: 'السلة',
+          cartButton: 'السلة',
+          startersKicker: 'للبداية',
+          startersTitle: 'المقبلات',
+          startersNote: 'لقيمات خفيفة للبداية',
+          mainsKicker: 'الطبق الرئيسي',
+          mainsTitle: 'الأطباق الرئيسية',
+          mainsNote: 'محضّرة بعناية',
+          dessertsKicker: 'لمسة حلوة',
+          dessertsTitle: 'الحلويات',
+          dessertsNote: 'نكهة حلوة',
+          drinksKicker: 'في صحتك',
+          drinksTitle: 'المشروبات',
+          drinksNote: 'مشروبات منعشة',
+          cartKicker: 'اختياراتك',
+          cartTitle: 'السلة',
+          cartEmpty: 'سلتك فارغة. اضغط على طبق لإضافته.',
+          totalItems: 'إجمالي الأطباق',
+          totalPrice: 'الإجمالي',
+          clearCart: 'إفراغ السلة',
+          footerNote: 'يرجى إبلاغ النادل عن أي حساسية أو متطلبات غذائية.',
+          footerVeg: 'V — خيار نباتي متاح',
+          footerCurrency: 'الأسعار بالدينار الجزائري',
+          footerService: 'تُطبَّق رسوم خدمة 10٪',
+          addToCart: 'أضف إلى السلة',
+          added: 'تمت الإضافة',
+          modalDescription: 'الوصف',
+          modalIngredients: 'المكوّنات',
+          modalNoDescription: 'طبق محضّر بعناية من مكونات طازجة وموسمية.',
+          modalClose: 'إغلاق',
+          showing: (start, end, total) => `عرض ${start}-${end} من ${total}`,
+          items: (n) => n === 1 ? 'طبق واحد' : `${n} أطباق`,
+          noResults: 'لا توجد أطباق تطابق بحثك أو فلتر السعر في هذا القسم.',
+          each: 'للقطعة',
+          decrease: 'تقليل',
+          increase: 'زيادة',
+          closeCart: 'إغلاق السلة',
+          cartAria: 'السلة',
+          langButton: 'EN',
+          langAria: 'Change language to English'
+        }
+      };
+
+      let currentLang = 'en';
+      function t(key, ...args) {
+        const value = translations[currentLang][key];
+        return typeof value === 'function' ? value(...args) : value;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.body.classList.toggle('lang-ar', lang === 'ar');
+        const dict = translations[lang];
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof dict[key] === 'string') el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (typeof dict[key] === 'string') el.setAttribute('placeholder', dict[key]);
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria');
+          if (typeof dict[key] === 'string') el.setAttribute('aria-label', dict[key]);
+        });
+
+        const langToggle = document.getElementById('langToggle');
+        langToggle.textContent = dict.langButton;
+        langToggle.setAttribute('aria-label', dict.langAria);
+
+        const cartClose = document.getElementById('cartClose');
+        if (cartClose) cartClose.setAttribute('aria-label', dict.closeCart);
+        const cartPanel = document.getElementById('cartPanel');
+        if (cartPanel) cartPanel.setAttribute('aria-label', dict.cartAria);
+        const modalClose = document.getElementById('modalClose');
+        if (modalClose) modalClose.setAttribute('aria-label', dict.modalClose);
+
+        // Update dynamic UI
+        document.querySelectorAll('.add-cart-btn').forEach((btn) => {
+          if (!btn.classList.contains('added')) btn.textContent = dict.addToCart;
+        });
+        if (typeof window.__refreshMenuUI === 'function') window.__refreshMenuUI();
+        if (typeof window.__renderCart === 'function') window.__renderCart();
+      }
+
+      // Active-state handling for the section nav
+      const links = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+      const sections = links
+        .map(link => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+      function setActive(id) {
+        links.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          const id = link.getAttribute('href').slice(1);
+          setActive(id);
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) setActive(entry.target.id);
+          });
+        }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+
+        sections.forEach(section => observer.observe(section));
+      }
+
+      // Search, price preferences, and pagination
+      const ITEMS_PER_PAGE = 8;
+      const searchInput = document.getElementById('menuSearch');
+      const priceSort = document.getElementById('priceSort');
+      const maxPrice = document.getElementById('maxPrice');
+      const resultsCount = document.getElementById('resultsCount');
+
+      const sectionStates = Array.from(document.querySelectorAll('.section')).map((section) => {
+        const container = section.querySelector('.items');
+        const items = container ? Array.from(container.querySelectorAll('.item')) : [];
+        const originalOrder = items.map((item, index) => ({ item, index }));
+
+        // Build pagination UI
+        const pagination = document.createElement('div');
+        pagination.className = 'pagination';
+        pagination.innerHTML = `
+          <div class="page-info"></div>
+          <div class="page-controls">
+            <button type="button" class="page-btn arrow" data-action="prev" aria-label="Previous page">&#8249;</button>
+            <div class="page-numbers" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            <button type="button" class="page-btn arrow" data-action="next" aria-label="Next page">&#8250;</button>
+          </div>
+        `;
+
+        const noResults = document.createElement('div');
+        noResults.className = 'no-results';
+        noResults.textContent = t('noResults');
+
+        if (container) {
+          section.appendChild(noResults);
+          section.appendChild(pagination);
+        }
+
+        return {
+          section,
+          container,
+          items,
+          originalOrder,
+          pagination,
+          noResults,
+          info: pagination.querySelector('.page-info'),
+          numbers: pagination.querySelector('.page-numbers'),
+          prevBtn: pagination.querySelector('[data-action="prev"]'),
+          nextBtn: pagination.querySelector('[data-action="next"]'),
+          currentPage: 1
+        };
+      });
+
+      function getPrice(item) {
+        const priceEl = item.querySelector('.item-price');
+        const value = priceEl ? parseFloat(priceEl.textContent.replace(/[^0-9.]/g, '')) : 0;
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function getName(item) {
+        const nameEl = item.querySelector('.item-name');
+        return (nameEl ? nameEl.textContent : '').toLowerCase().trim();
+      }
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        const sortValue = priceSort.value;
+        const maxValue = maxPrice.value === 'all' ? Infinity : parseFloat(maxPrice.value);
+        let totalVisible = 0;
+
+        sectionStates.forEach((state) => {
+          if (!state.container) return;
+
+          // Sort items in DOM order by preference
+          const ordered = state.originalOrder.slice().sort((a, b) => {
+            if (sortValue === 'low') return getPrice(a.item) - getPrice(b.item) || a.index - b.index;
+            if (sortValue === 'high') return getPrice(b.item) - getPrice(a.item) || a.index - b.index;
+            return a.index - b.index;
+          });
+          ordered.forEach(({ item }) => state.container.appendChild(item));
+
+          // Filter
+          const visibleItems = ordered
+            .map(({ item }) => item)
+            .filter((item) => {
+              const matchesQuery = !query || getName(item).includes(query);
+              const matchesPrice = getPrice(item) <= maxValue;
+              return matchesQuery && matchesPrice;
+            });
+
+          state.visibleItems = visibleItems;
+          totalVisible += visibleItems.length;
+          state.currentPage = 1;
+          renderSection(state);
+        });
+
+        resultsCount.textContent = t('items', totalVisible);
+      }
+
+      function renderSection(state) {
+        const visible = state.visibleItems || state.items;
+        const totalPages = Math.max(1, Math.ceil(visible.length / ITEMS_PER_PAGE));
+        state.currentPage = Math.min(Math.max(1, state.currentPage), totalPages);
+
+        // Hide all items first
+        state.items.forEach((item) => item.classList.add('is-hidden'));
+
+        const start = (state.currentPage - 1) * ITEMS_PER_PAGE;
+        const end = start + ITEMS_PER_PAGE;
+        visible.slice(start, end).forEach((item) => item.classList.remove('is-hidden'));
+
+        // No results state
+        state.noResults.classList.toggle('visible', visible.length === 0);
+
+        // Pagination visibility and content
+        const showPagination = visible.length > ITEMS_PER_PAGE;
+        state.pagination.style.display = visible.length === 0 ? 'none' : 'flex';
+
+        if (visible.length === 0) {
+          state.info.textContent = '';
+          state.numbers.innerHTML = '';
+          return;
+        }
+
+        state.info.textContent = t('showing', start + 1, Math.min(end, visible.length), visible.length);
+
+        // Rebuild page numbers
+        state.numbers.innerHTML = '';
+        for (let i = 1; i <= totalPages; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'page-btn' + (i === state.currentPage ? ' active' : '');
+          btn.textContent = String(i);
+          btn.dataset.page = String(i);
+          btn.setAttribute('aria-label', (currentLang === 'fr' ? 'Page ' : 'Page ') + i);
+          btn.setAttribute('aria-current', i === state.currentPage ? 'page' : 'false');
+          btn.addEventListener('click', () => {
+            state.currentPage = i;
+            renderSection(state);
+          });
+          state.numbers.appendChild(btn);
+        }
+
+        state.prevBtn.disabled = state.currentPage === 1;
+        state.nextBtn.disabled = state.currentPage === totalPages;
+        state.prevBtn.onclick = () => { state.currentPage -= 1; renderSection(state); };
+        state.nextBtn.onclick = () => { state.currentPage += 1; renderSection(state); };
+
+        // Hide number buttons when only one page (but keep info)
+        state.numbers.style.display = showPagination ? 'flex' : 'none';
+        state.prevBtn.style.display = showPagination ? '' : 'none';
+        state.nextBtn.style.display = showPagination ? '' : 'none';
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      priceSort.addEventListener('change', applyFilters);
+      maxPrice.addEventListener('change', applyFilters);
+      window.__refreshMenuUI = applyFilters;
+
+      // Initial render
+      applyFilters();
+
+      // Cart
+      const cartToggle = document.getElementById('cartToggle');
+      const cartPanel = document.getElementById('cartPanel');
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      const cartClose = document.getElementById('cartClose');
+      const cartItemsEl = document.getElementById('cartItems');
+      const cartCountEl = document.getElementById('cartCount');
+      const cartTotalItemsEl = document.getElementById('cartTotalItems');
+      const cartTotalPriceEl = document.getElementById('cartTotalPrice');
+      const cartClear = document.getElementById('cartClear');
+      const cart = new Map();
+
+      function getItemName(item) {
+        const nameEl = item.querySelector('.item-name');
+        if (!nameEl) return 'Item';
+        const clone = nameEl.cloneNode(true);
+        clone.querySelectorAll('.badge').forEach((b) => b.remove());
+        return clone.textContent.trim().replace(/\s+/g, ' ');
+      }
+
+      function getItemPrice(item) {
+        const priceEl = item.querySelector('.item-price');
+        const value = priceEl ? parseFloat(priceEl.textContent.replace(/[^0-9.]/g, '')) : 0;
+        return Number.isFinite(value) ? value : 0;
+      }
+
+      function openCart() {
+        cartPanel.classList.add('open');
+        cartBackdrop.classList.add('open');
+        cartPanel.setAttribute('aria-hidden', 'false');
+        cartToggle.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeCart() {
+        cartPanel.classList.remove('open');
+        cartBackdrop.classList.remove('open');
+        cartPanel.setAttribute('aria-hidden', 'true');
+        cartToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderCart() {
+        const entries = Array.from(cart.values());
+        const totalItems = entries.reduce((sum, entry) => sum + entry.qty, 0);
+        const totalPrice = entries.reduce((sum, entry) => sum + entry.qty * entry.price, 0);
+
+        cartCountEl.textContent = String(totalItems);
+        cartTotalItemsEl.textContent = String(totalItems);
+        cartTotalPriceEl.textContent = totalPrice + ' DA';
+
+        if (entries.length === 0) {
+          cartItemsEl.innerHTML = `<p class="cart-empty" data-i18n="cartEmpty">${t('cartEmpty')}</p>`;
+          return;
+        }
+
+        cartItemsEl.innerHTML = entries.map((entry) => {
+          const thumb = `<div class="cart-item-thumb cart-item-thumb-placeholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.3"></circle><path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path></svg>
+            </div>`;
+          return `
+          <div class="cart-item">
+            <div class="cart-item-media">${thumb}</div>
+            <div class="cart-item-main">
+              <div class="cart-item-name">${entry.name}</div>
+              <div class="cart-item-price">${entry.price} DA ${t('each')}</div>
+            </div>
+            <div class="cart-item-controls">
+              <button type="button" class="cart-qty-btn" data-cart-action="decrease" data-cart-key="${entry.key}" aria-label="${t('decrease')} ${entry.name}">-</button>
+              <span class="cart-qty">${entry.qty}</span>
+              <button type="button" class="cart-qty-btn" data-cart-action="increase" data-cart-key="${entry.key}" aria-label="${t('increase')} ${entry.name}">+</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      function addToCart(item) {
+        const name = getItemName(item);
+        const price = getItemPrice(item);
+        const key = name + '::' + price;
+        const existing = cart.get(key);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.set(key, { key, name, price, qty: 1 });
+        }
+        renderCart();
+
+        item.classList.add('added-feedback');
+        window.setTimeout(() => item.classList.remove('added-feedback'), 220);
+      }
+
+      document.querySelectorAll('.item').forEach((item) => {
+        const btn = item.querySelector('.add-cart-btn');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          addToCart(item);
+          const original = t('addToCart');
+          btn.textContent = t('added');
+          btn.classList.add('added');
+          window.setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('added');
+          }, 700);
+        });
+      });
+
+      cartItemsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cart-action]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-cart-key');
+        const entry = cart.get(key);
+        if (!entry) return;
+
+        if (btn.dataset.cartAction === 'increase') entry.qty += 1;
+        if (btn.dataset.cartAction === 'decrease') entry.qty -= 1;
+        if (entry.qty <= 0) cart.delete(key);
+        renderCart();
+      });
+
+      cartToggle.addEventListener('click', () => {
+        if (cartPanel.classList.contains('open')) closeCart();
+        else openCart();
+      });
+      cartClose.addEventListener('click', closeCart);
+      cartBackdrop.addEventListener('click', closeCart);
+      cartClear.addEventListener('click', () => {
+        cart.clear();
+        renderCart();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCart();
+      });
+
+      window.__renderCart = renderCart;
+
+      renderCart();
+
+      // Product details modal
+      const modalBackdrop = document.getElementById('productModalBackdrop');
+      const modalCloseBtn = document.getElementById('modalClose');
+      const modalImageWrap = document.getElementById('modalImageWrap');
+      const modalName = document.getElementById('modalName');
+      const modalPrice = document.getElementById('modalPrice');
+      const modalDescriptionText = document.getElementById('modalDescriptionText');
+      const modalIngredients = document.getElementById('modalIngredients');
+      const modalAddBtn = document.getElementById('modalAddBtn');
+      let activeModalItem = null;
+
+      function openModal(item) {
+        activeModalItem = item;
+        const name = getItemName(item);
+        const priceEl = item.querySelector('.item-price');
+        const ingredients = (item.getAttribute('data-ingredients') || '').split(',').map(s => s.trim()).filter(Boolean);
+        const description = item.getAttribute('data-description') || t('modalNoDescription');
+
+        modalName.textContent = name;
+        modalPrice.textContent = priceEl ? priceEl.textContent.trim() : '';
+        modalDescriptionText.textContent = description;
+        modalIngredients.innerHTML = ingredients.map(i => `<span class="ingredient-chip">${i}</span>`).join('');
+
+        modalImageWrap.innerHTML = `
+          <div class="modal-image-placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <circle cx="8.5" cy="9" r="1.3"></circle>
+              <path d="M21 16l-5.2-5.2a1 1 0 0 0-1.42 0L5 20"></path>
+            </svg>
+            <span>Plate photo</span>
+          </div>`;
+
+        modalBackdrop.classList.add('open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+        activeModalItem = null;
+      }
+
+      document.querySelectorAll('.item').forEach((item) => {
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openModal(item);
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      modalAddBtn.addEventListener('click', () => {
+        if (activeModalItem) addToCart(activeModalItem);
+        closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+      });
+
+      // Language toggle button: EN -> FR -> AR -> EN
+      document.getElementById('langToggle').addEventListener('click', () => {
+        const next = currentLang === 'en' ? 'fr' : currentLang === 'fr' ? 'ar' : 'en';
+        applyLanguage(next);
+      });
+    })();
+  </script>
+</body>
+</html>
